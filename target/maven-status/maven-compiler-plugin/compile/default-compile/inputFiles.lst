@@ -1,8 +1,8 @@
 /Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/App.java
-/Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/BuildType.java
-/Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Field.java
+/Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Board.java
+/Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Cell.java
 /Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Game.java
-/Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Grid.java
 /Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Player.java
 /Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Position.java
+/Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Tower.java
 /Users/thomascherian/s26-santorini-tcherian23/src/main/java/edu/cmu/santorini/Worker.java

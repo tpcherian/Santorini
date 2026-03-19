@@ -1,1 +1,9 @@
+edu/cmu/santorini/Board.class
+edu/cmu/santorini/Cell.class
+edu/cmu/santorini/Worker.class
+edu/cmu/santorini/Game$Phase.class
+edu/cmu/santorini/Game.class
 edu/cmu/santorini/App.class
+edu/cmu/santorini/Tower.class
+edu/cmu/santorini/Player.class
+edu/cmu/santorini/Position.class

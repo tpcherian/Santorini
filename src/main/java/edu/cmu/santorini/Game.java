@@ -4,44 +4,53 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Game {
-    private final Grid grid;
+    private enum Phase {
+        SETUP,
+        MUST_SELECT,
+        MUST_MOVE,
+        MUST_BUILD,
+        FINISHED
+    }
 
-    private final Worker a1 = new Worker(Player.PLAYER1, "A1");
-    private final Worker a2 = new Worker(Player.PLAYER1, "A2");
-    private final Worker b1 = new Worker(Player.PLAYER2, "B1");
-    private final Worker b2 = new Worker(Player.PLAYER2, "B2");
-
+    private final Board board;
+    private final Player player1;
+    private final Player player2;
     private final Map<String, Worker> workersById;
-    private final Map<Worker, Position> positions;
 
     private Player currentPlayer;
-    private Worker selectedWorker;
     private Player winner;
-
+    private Worker selectedWorker;
     private Phase phase;
-
-    private enum Phase {
-        SETUP, MUST_SELECT, MUST_MOVE, MUST_BUILD, FINISHED
-    }
+    private int placedWorkers;
 
     public Game() {
-        this.grid = new Grid();
+        this.board = new Board();
+        this.player1 = new Player("PLAYER1", "A1", "A2");
+        this.player2 = new Player("PLAYER2", "B1", "B2");
         this.workersById = new HashMap<>();
-        this.positions = new HashMap<>();
 
-        workersById.put(a1.getId(), a1);
-        workersById.put(a2.getId(), a2);
-        workersById.put(b1.getId(), b1);
-        workersById.put(b2.getId(), b2);
+        registerWorkers(player1);
+        registerWorkers(player2);
 
-        this.currentPlayer = Player.PLAYER1;    
-        this.selectedWorker = null;
-        this.winner = null;
-        this.phase = Phase.SETUP;
+        start();
     }
 
-    public Grid getGrid() {
-        return grid;
+    private void registerWorkers(Player player) {
+        for (Worker worker : player.getWorkers()) {
+            workersById.put(worker.getId(), worker);
+        }
+    }
+
+    public void start() {
+        this.currentPlayer = player1;
+        this.winner = null;
+        this.selectedWorker = null;
+        this.phase = Phase.SETUP;
+        this.placedWorkers = 0;
+    }
+
+    public Board getBoard() {
+        return board;
     }
 
     public Player getCurrentPlayer() {
@@ -56,97 +65,76 @@ public class Game {
         return phase == Phase.FINISHED;
     }
 
-   
-    public void placeWorker(String workerId, Position pos) {
-        ensureNotFinished();
+    public Worker getWorkerById(String workerId) {
+        Worker worker = workersById.get(workerId);
+        if (worker == null) {
+            throw new IllegalArgumentException("Unknown worker id: " + workerId);
+        }
+        return worker;
+    }
 
-        if (phase != Phase.SETUP) {
-            throw new IllegalStateException("Cannot place workers after setup.");
+    public void placeWorker(Worker worker, Cell targetCell) {
+        ensurePhase(Phase.SETUP);
+
+        if (board.findCellOfWorker(worker) != null) {
+            throw new IllegalArgumentException("Worker has already been placed.");
+        }
+        if (targetCell.isOccupied() || targetCell.hasDome()) {
+            throw new IllegalArgumentException("Cannot place worker on target cell.");
         }
 
-        Worker w = requireWorker(workerId);
+        targetCell.placeWorker(worker);
+        placedWorkers++;
 
-        if (positions.containsKey(w)) {
-            throw new IllegalArgumentException("Worker already placed: " + workerId);
-        }
-
-        if (!grid.inBounds(pos)) {
-            throw new IllegalArgumentException("Out of bounds: " + pos);
-        }
-
-        if (grid.isOccupied(pos)) {
-            throw new IllegalArgumentException("Field occupied: " + pos);
-        }
-
-        grid.placeWorker(w, pos);
-        positions.put(w, pos);
-
-       
-        if (positions.size() == 4) {
+        if (placedWorkers == 4) {
             phase = Phase.MUST_SELECT;
+            currentPlayer = player1;
         }
     }
 
-    
-    public void selectWorker(String workerId) {
-        ensureNotFinished();
+    public void placeWorker(String workerId, int row, int col) {
+        placeWorker(getWorkerById(workerId), board.getCell(row, col));
+    }
 
-        if (phase != Phase.MUST_SELECT) {
-            throw new IllegalStateException("Not the right time to select a worker.");
+    public void selectWorker(Worker worker) {
+        ensurePhase(Phase.MUST_SELECT);
+
+        if (!currentPlayer.ownsWorker(worker)) {
+            throw new IllegalArgumentException("Selected worker does not belong to current player.");
+        }
+        if (board.findCellOfWorker(worker) == null) {
+            throw new IllegalArgumentException("Worker has not been placed.");
         }
 
-        Worker w = requireWorker(workerId);
-
-        if (w.getOwner() != currentPlayer) {
-            throw new IllegalArgumentException("Cannot select opponent's worker.");
-        }
-
-        if (!positions.containsKey(w)) {
-            throw new IllegalArgumentException("Worker not placed: " + workerId);
-        }
-
-        selectedWorker = w;
+        selectedWorker = worker;
         phase = Phase.MUST_MOVE;
     }
 
-   
-    public void moveSelectedWorker(Position to) {
-        ensureNotFinished();
+    public void selectWorker(String workerId) {
+        selectWorker(getWorkerById(workerId));
+    }
 
-        if (phase != Phase.MUST_MOVE) {
-            throw new IllegalStateException("Not the right time to move.");
-        }
-        if (selectedWorker == null) {
-            throw new IllegalStateException("No worker selected.");
-        }
-        if (!grid.inBounds(to)) {
-            throw new IllegalArgumentException("Out of bounds: " + to);
-        }
+    public void move(Worker worker, Cell targetCell) {
+        ensurePhase(Phase.MUST_MOVE);
 
-        Position from = positions.get(selectedWorker);
-        if (from == null) {
-            throw new IllegalStateException("Selected worker has no position.");
+        if (worker != selectedWorker) {
+            throw new IllegalArgumentException("Worker must be the selected worker.");
+        }
+        if (!currentPlayer.ownsWorker(worker)) {
+            throw new IllegalArgumentException("Worker does not belong to current player.");
         }
 
-        if (!from.isAdjacent(to)) {
-            throw new IllegalArgumentException("Destination not adjacent.");
+        Cell sourceCell = board.findCellOfWorker(worker);
+        if (sourceCell == null) {
+            throw new IllegalStateException("Worker is not on the board.");
         }
-        if (grid.isOccupied(to)) {
-            throw new IllegalArgumentException("Destination occupied.");
-        }
-
-        int fromLevel = grid.levelAt(from);
-        int toLevel = grid.levelAt(to);
-        if (toLevel - fromLevel > 1) {
-            throw new IllegalArgumentException("Cannot climb more than 1 level.");
+        if (!worker.canMoveTo(sourceCell, targetCell)) {
+            throw new IllegalArgumentException("Invalid move.");
         }
 
-       
-        grid.moveWorker(from, to);
-        positions.put(selectedWorker, to);
+        worker.moveTo(sourceCell, targetCell);
 
-       
-        if (toLevel == 3) {
+        if (targetCell.getHeight() == 3) {
             winner = currentPlayer;
             phase = Phase.FINISHED;
             return;
@@ -155,61 +143,48 @@ public class Game {
         phase = Phase.MUST_BUILD;
     }
 
-   
-    public void build(Position where, BuildType type) {
-        ensureNotFinished();
+    public void move(int row, int col) {
+        move(selectedWorker, board.getCell(row, col));
+    }
 
-        if (phase != Phase.MUST_BUILD) {
-            throw new IllegalStateException("Not the right time to build.");
-        }
-        if (selectedWorker == null) {
-            throw new IllegalStateException("No worker selected.");
-        }
-        if (!grid.inBounds(where)) {
-            throw new IllegalArgumentException("Out of bounds: " + where);
-        }
+    public void build(Worker worker, Cell targetCell) {
+        ensurePhase(Phase.MUST_BUILD);
 
-        Position workerPos = positions.get(selectedWorker);
-
-        if (!workerPos.isAdjacent(where)) {
-            throw new IllegalArgumentException("Build location not adjacent.");
+        if (worker != selectedWorker) {
+            throw new IllegalArgumentException("Worker must be the selected worker.");
         }
-        if (grid.isOccupied(where)) {
-            throw new IllegalArgumentException("Build location occupied.");
+        if (!currentPlayer.ownsWorker(worker)) {
+            throw new IllegalArgumentException("Worker does not belong to current player.");
         }
 
-        int level = grid.levelAt(where);
-
-        if (type == BuildType.DOME) {
-            if (level != 3) {
-                throw new IllegalArgumentException("Can only build dome on level 3.");
-            }
-            grid.buildDome(where);
-        } else {
-           
-            if (level >= 3) {
-                throw new IllegalArgumentException("Cannot build block above level 3.");
-            }
-            grid.buildBlock(where);
+        Cell workerCell = board.findCellOfWorker(worker);
+        if (workerCell == null) {
+            throw new IllegalStateException("Worker is not on the board.");
+        }
+        if (!worker.canBuildOn(workerCell, targetCell)) {
+            throw new IllegalArgumentException("Invalid build.");
         }
 
-       
+        worker.buildOn(targetCell);
+        nextTurn();
+    }
+
+    public void build(int row, int col) {
+        build(selectedWorker, board.getCell(row, col));
+    }
+
+    public void nextTurn() {
         selectedWorker = null;
-        currentPlayer = (currentPlayer == Player.PLAYER1) ? Player.PLAYER2 : Player.PLAYER1;
+        currentPlayer = (currentPlayer == player1) ? player2 : player1;
         phase = Phase.MUST_SELECT;
     }
 
-    private void ensureNotFinished() {
+    private void ensurePhase(Phase expectedPhase) {
         if (phase == Phase.FINISHED) {
-            throw new IllegalStateException("Game is finished.");
+            throw new IllegalStateException("Game is already finished.");
         }
-    }
-
-    private Worker requireWorker(String workerId) {
-        Worker w = workersById.get(workerId);
-        if (w == null) {
-            throw new IllegalArgumentException("Unknown worker id: " + workerId);
+        if (phase != expectedPhase) {
+            throw new IllegalStateException("Operation is not allowed in the current phase.");
         }
-        return w;
     }
 }

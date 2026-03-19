@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="edu.cmu.santorini.GameTest" time="0.015" tests="7" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="edu.cmu.santorini.GameTest" time="0.017" tests="10" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -12,7 +12,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="US"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.9/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/thomascherian/s26-santorini-tcherian23/target/surefire/surefirebooter-20260209151945701_3.jar /Users/thomascherian/s26-santorini-tcherian23/target/surefire 2026-02-09T15-19-45_659-jvmRun1 surefire-20260209151945701_1tmp surefire_0-20260209151945701_2tmp"/>
+    <property name="sun.java.command" value="/Users/thomascherian/s26-santorini-tcherian23/target/surefire/surefirebooter-20260318222046637_3.jar /Users/thomascherian/s26-santorini-tcherian23/target/surefire 2026-03-18T22-20-46_569-jvmRun1 surefire-20260318222046637_1tmp surefire_0-20260318222046637_2tmp"/>
     <property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/Users/thomascherian/s26-santorini-tcherian23/target/test-classes:/Users/thomascherian/s26-santorini-tcherian23/target/classes:/Users/thomascherian/.m2/repository/junit/junit/3.8.1/junit-3.8.1.jar:"/>
@@ -24,19 +24,19 @@
     <property name="java.home" value="/opt/homebrew/Cellar/openjdk@21/21.0.9/libexec/openjdk.jdk/Contents/Home"/>
     <property name="file.separator" value="/"/>
     <property name="basedir" value="/Users/thomascherian/s26-santorini-tcherian23"/>
-    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="java.vm.compressedOopsMode" value="Non-zero based"/>
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/thomascherian/s26-santorini-tcherian23/target/surefire/surefirebooter-20260209151945701_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/thomascherian/s26-santorini-tcherian23/target/surefire/surefirebooter-20260318222046637_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="java.runtime.version" value="21.0.9"/>
     <property name="user.name" value="thomascherian"/>
     <property name="stdout.encoding" value="UTF-8"/>
     <property name="path.separator" value=":"/>
-    <property name="os.version" value="26.2"/>
+    <property name="os.version" value="26.3.1"/>
     <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
     <property name="file.encoding" value="UTF-8"/>
     <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
@@ -58,11 +58,14 @@
     <property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="testCannotBuildDomeUnlessLevel3" classname="edu.cmu.santorini.GameTest" time="0.003"/>
-  <testcase name="testCannotMoveUpMoreThanOneLevel" classname="edu.cmu.santorini.GameTest" time="0.0"/>
-  <testcase name="testCannotPlaceOnOccupiedField" classname="edu.cmu.santorini.GameTest" time="0.0"/>
-  <testcase name="testTurnOrderSelectMoveBuild" classname="edu.cmu.santorini.GameTest" time="0.0"/>
-  <testcase name="testWinByMovingOntoLevel3" classname="edu.cmu.santorini.GameTest" time="0.0"/>
+  <testcase name="testCannotMoveUpMoreThanOneLevel" classname="edu.cmu.santorini.GameTest" time="0.003"/>
+  <testcase name="testBuildAddsDomeWhenHeightIsThree" classname="edu.cmu.santorini.GameTest" time="0.0"/>
   <testcase name="testMoveMustBeAdjacent" classname="edu.cmu.santorini.GameTest" time="0.0"/>
   <testcase name="testCannotMoveOntoDome" classname="edu.cmu.santorini.GameTest" time="0.0"/>
+  <testcase name="testCannotBuildOnDome" classname="edu.cmu.santorini.GameTest" time="0.0"/>
+  <testcase name="testBuildAddsBlockWhenHeightLessThanThree" classname="edu.cmu.santorini.GameTest" time="0.0"/>
+  <testcase name="testCannotPlaceOnOccupiedCell" classname="edu.cmu.santorini.GameTest" time="0.0"/>
+  <testcase name="testTurnOrderSelectMoveBuild" classname="edu.cmu.santorini.GameTest" time="0.0"/>
+  <testcase name="testWinByMovingOntoLevel3" classname="edu.cmu.santorini.GameTest" time="0.0"/>
+  <testcase name="testCannotBuildOnOccupiedCell" classname="edu.cmu.santorini.GameTest" time="0.0"/>
 </testsuite>
