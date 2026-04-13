@@ -1,0 +1,9 @@
+# Maven build output
+target/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+
+# Mac metadata
+.DS_Store

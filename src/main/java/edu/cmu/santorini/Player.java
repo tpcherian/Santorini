@@ -18,7 +18,7 @@ public class Player {
     }
 
     public List<Worker> getWorkers() {
-        return List.of(worker1, worker2);
+        return java.util.Arrays.asList(worker1, worker2);
     }
 
     public boolean ownsWorker(Worker worker) {
