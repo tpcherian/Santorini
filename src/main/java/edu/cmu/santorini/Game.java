@@ -4,12 +4,18 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Game {
-    private enum Phase {
-        SETUP,
-        MUST_SELECT,
-        MUST_MOVE,
-        MUST_BUILD,
-        FINISHED
+    /**
+     * Phases of the game:
+     * SETUP           - Workers are being placed on the board (4 total).
+     * MUST_SELECT     - Current player must pick one of their workers.
+     * MUST_MOVE       - Selected worker must be moved to an adjacent cell.
+     * MUST_BUILD      - Selected worker must build on an adjacent cell.
+     * OPTIONAL_ACTION - Player may take a second build (Demeter / Hephaestus)
+     *                   or skip it with pass().
+     * FINISHED        - A winner has been decided; game is over.
+     */
+    public enum Phase {
+        SETUP, MUST_SELECT, MUST_MOVE, MUST_BUILD, OPTIONAL_ACTION, FINISHED
     }
 
     private final Board board;
@@ -22,6 +28,7 @@ public class Game {
     private Worker selectedWorker;
     private Phase phase;
     private int placedWorkers;
+    private Cell firstBuildCell; // remembered so second-build rules can check it
 
     public Game() {
         this.board = new Board();
@@ -41,29 +48,40 @@ public class Game {
         }
     }
 
+    // ── Initialisation ────────────────────────────────────────────────────────
+
     public void start() {
         this.currentPlayer = player1;
         this.winner = null;
         this.selectedWorker = null;
         this.phase = Phase.SETUP;
         this.placedWorkers = 0;
+        this.firstBuildCell = null;
     }
 
-    public Board getBoard() {
-        return board;
+    // ── God-card assignment ───────────────────────────────────────────────────
+
+    /** Assign (or remove) the God Card for player 1. */
+    public void setGodCard(String playerId, GodCard card) {
+        if ("PLAYER1".equals(playerId)) {
+            player1.setGodCard(card);
+        } else if ("PLAYER2".equals(playerId)) {
+            player2.setGodCard(card);
+        } else {
+            throw new IllegalArgumentException("Unknown player id: " + playerId);
+        }
     }
 
-    public Player getCurrentPlayer() {
-        return currentPlayer;
-    }
+    // ── Accessors ─────────────────────────────────────────────────────────────
 
-    public Player getWinner() {
-        return winner;
-    }
+    public Board getBoard() { return board; }
+    public Player getCurrentPlayer() { return currentPlayer; }
+    public Player getWinner() { return winner; }
+    public Phase getPhase() { return phase; }
+    public Worker getSelectedWorker() { return selectedWorker; }
+    public Cell getFirstBuildCell() { return firstBuildCell; }
 
-    public boolean isFinished() {
-        return phase == Phase.FINISHED;
-    }
+    public boolean isFinished() { return phase == Phase.FINISHED; }
 
     public Worker getWorkerById(String workerId) {
         Worker worker = workersById.get(workerId);
@@ -72,6 +90,8 @@ public class Game {
         }
         return worker;
     }
+
+    // ── Setup phase ───────────────────────────────────────────────────────────
 
     public void placeWorker(Worker worker, Cell targetCell) {
         ensurePhase(Phase.SETUP);
@@ -96,6 +116,8 @@ public class Game {
         placeWorker(getWorkerById(workerId), board.getCell(row, col));
     }
 
+    // ── Select ────────────────────────────────────────────────────────────────
+
     public void selectWorker(Worker worker) {
         ensurePhase(Phase.MUST_SELECT);
 
@@ -114,6 +136,8 @@ public class Game {
         selectWorker(getWorkerById(workerId));
     }
 
+    // ── Move ──────────────────────────────────────────────────────────────────
+
     public void move(Worker worker, Cell targetCell) {
         ensurePhase(Phase.MUST_MOVE);
 
@@ -128,13 +152,48 @@ public class Game {
         if (sourceCell == null) {
             throw new IllegalStateException("Worker is not on the board.");
         }
-        if (!worker.canMoveTo(sourceCell, targetCell)) {
+
+        // ── GodCard hook: validate the move ───────────────────────────────────
+        GodCard card = currentPlayer.effectiveGodCard();
+        if (!card.canMoveTo(board, worker, sourceCell, targetCell)) {
             throw new IllegalArgumentException("Invalid move.");
         }
 
-        worker.moveTo(sourceCell, targetCell);
+        if (!targetCell.isOccupied()) {
+            // Standard move: just relocate the worker
+            worker.moveTo(sourceCell, targetCell);
+            // Call the post-move hook (no-op for standard / Pan)
+            card.onWorkerMoved(board, worker, sourceCell, targetCell);
+        } else {
+            // Occupied move (Minotaur only): push the opponent into the cell behind them.
+            if (!(card instanceof MinotaurCard)) {
+                throw new IllegalArgumentException("Cannot move to an occupied cell.");
+            }
+            MinotaurCard minotaur = (MinotaurCard) card;
+            Cell pushTarget = minotaur.getPushTarget(board, sourceCell, targetCell);
+            if (pushTarget == null || pushTarget.isOccupied() || pushTarget.hasDome()) {
+                throw new IllegalArgumentException("Invalid Minotaur push.");
+            }
+            // Push the opponent worker to the cell behind them
+            Worker opponent = targetCell.getOccupant();
+            targetCell.removeWorker();
+            pushTarget.placeWorker(opponent);
+            // Now move our worker into the vacated cell
+            sourceCell.removeWorker();
+            targetCell.placeWorker(worker);
+            // Call post-move hook (no-op for Minotaur since push is done)
+            card.onWorkerMoved(board, worker, sourceCell, targetCell);
+        }
 
+        // ── Standard win: reached level 3 ─────────────────────────────────────
         if (targetCell.getHeight() == 3) {
+            winner = currentPlayer;
+            phase = Phase.FINISHED;
+            return;
+        }
+
+        // ── GodCard hook: extra win condition (e.g. Pan) ──────────────────────
+        if (card.checkExtraWinCondition(worker, sourceCell, targetCell)) {
             winner = currentPlayer;
             phase = Phase.FINISHED;
             return;
@@ -146,6 +205,8 @@ public class Game {
     public void move(int row, int col) {
         move(selectedWorker, board.getCell(row, col));
     }
+
+    // ── Build (first build of the turn) ───────────────────────────────────────
 
     public void build(Worker worker, Cell targetCell) {
         ensurePhase(Phase.MUST_BUILD);
@@ -166,15 +227,68 @@ public class Game {
         }
 
         worker.buildOn(targetCell);
-        nextTurn();
+        firstBuildCell = targetCell; // remember for optional second-build validation
+
+        // ── GodCard hook: does this card give an optional second build? ────────
+        if (currentPlayer.effectiveGodCard().allowsSecondBuild()) {
+            phase = Phase.OPTIONAL_ACTION; // player can build again or call pass()
+        } else {
+            nextTurn();
+        }
     }
 
     public void build(int row, int col) {
         build(selectedWorker, board.getCell(row, col));
     }
 
+    // ── Optional second build (Demeter / Hephaestus) ──────────────────────────
+
+    /**
+     * Attempts the optional second build. Only valid during OPTIONAL_ACTION phase.
+     * The current player's GodCard is asked whether this second build location is valid.
+     */
+    public void buildSecond(Worker worker, Cell targetCell) {
+        ensurePhase(Phase.OPTIONAL_ACTION);
+
+        if (worker != selectedWorker) {
+            throw new IllegalArgumentException("Worker must be the selected worker.");
+        }
+
+        Cell workerCell = board.findCellOfWorker(worker);
+        if (workerCell == null) {
+            throw new IllegalStateException("Worker is not on the board.");
+        }
+        if (!worker.canBuildOn(workerCell, targetCell)) {
+            throw new IllegalArgumentException("Invalid build target.");
+        }
+
+        // ── GodCard hook: is this second build position valid? ─────────────────
+        if (!currentPlayer.effectiveGodCard().isValidSecondBuild(firstBuildCell, targetCell)) {
+            throw new IllegalArgumentException("Invalid second build for this god card.");
+        }
+
+        worker.buildOn(targetCell);
+        nextTurn();
+    }
+
+    public void buildSecond(int row, int col) {
+        buildSecond(selectedWorker, board.getCell(row, col));
+    }
+
+    /**
+     * Player chooses to skip their optional second build and end their turn.
+     * Only callable during OPTIONAL_ACTION phase.
+     */
+    public void pass() {
+        ensurePhase(Phase.OPTIONAL_ACTION);
+        nextTurn();
+    }
+
+    // ── Internal helpers ──────────────────────────────────────────────────────
+
     public void nextTurn() {
         selectedWorker = null;
+        firstBuildCell = null;
         currentPlayer = (currentPlayer == player1) ? player2 : player1;
         phase = Phase.MUST_SELECT;
     }
@@ -184,7 +298,9 @@ public class Game {
             throw new IllegalStateException("Game is already finished.");
         }
         if (phase != expectedPhase) {
-            throw new IllegalStateException("Operation is not allowed in the current phase.");
+            throw new IllegalStateException(
+                "Operation not allowed in phase " + phase + " (expected " + expectedPhase + ")."
+            );
         }
     }
 }
