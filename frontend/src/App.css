@@ -175,3 +175,121 @@ h3 {
 .controls button:hover {
   background-color: #357abd;
 }
+
+/* ── Selected worker highlight ───────────────────────────────────────────── */
+.cell.selected-worker {
+  outline: 3px solid #f39c12;
+  outline-offset: -3px;
+}
+
+/* ── Instruction text under the status heading ───────────────────────────── */
+.instruction {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+/* ── Skip / pass button ──────────────────────────────────────────────────── */
+.pass-btn {
+  margin-top: 10px;
+  background-color: #95a5a6;
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+
+.pass-btn:hover {
+  background-color: #7f8c8d;
+}
+
+/* ── God card selection screen ───────────────────────────────────────────── */
+.card-selection {
+  width: 100%;
+  text-align: center;
+}
+
+.card-selection .subtitle {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.card-pickers {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.card-picker {
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 200px;
+  text-align: left;
+}
+
+.card-picker h3 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.card-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.card-btn {
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.card-btn:hover {
+  border-color: var(--primary);
+}
+
+.card-btn.selected {
+  border-color: var(--primary);
+  background: #e3f0ff;
+  color: var(--primary);
+}
+
+.card-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #666;
+  font-style: italic;
+  min-height: 36px;
+}
+
+.start-btn {
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px 32px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.start-btn:hover {
+  background-color: #357abd;
+}
