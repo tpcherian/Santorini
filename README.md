@@ -2,8 +2,6 @@
 
 A two-player implementation of the Santorini board game with a Java rules engine, a React interface, and four optional God Cards. Players place workers on a 5×5 board, move between spaces, and build towers while trying to reach level three.
 
-Created by **Thomas Cherian** as a Carnegie Mellon **17-214 Software Construction** course project. The repository preserves the original development history, including the progression from the game model to the browser interface and God Card extension.
-
 ## Features
 
 - Point-and-click worker placement, selection, movement, and building.
@@ -96,9 +94,3 @@ The portfolio preparation passed **26 backend tests**, the frontend lint check, 
 ## Current scope
 
 This version runs one shared match in server memory. It has no saved games, accounts, or matchmaking; starting a new game or restarting the backend clears the match. Win detection covers level-three movement and Pan's special condition. Automatically declaring a loss when a player has no legal move remains future work.
-
-## Background
-
-The project began in a [CMU 17-214 GitHub Classroom repository](https://github.com/CMU-17-214-Students/s26-santorini-tcherian23). The course scaffolding and original commits are retained, and the design submissions are organized under `docs/design/`.
-
-This repository is a student implementation of the board game, prepared here as a software project portfolio entry.
