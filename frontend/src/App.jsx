@@ -67,7 +67,6 @@ function App() {
   // Poll the backend every 2 s when the game is active
   useEffect(() => {
     if (screen !== 'playing') return;
-    fetchState();
     const id = setInterval(fetchState, 2000);
     return () => clearInterval(id);
   }, [screen]);
@@ -96,6 +95,7 @@ function App() {
       });
     }
 
+    await fetchState();
     setScreen('playing');
   };
 
@@ -113,7 +113,7 @@ function App() {
 
   const onCellClick = (r, c) => {
     if (!gameState) return;
-    const { phase, currentPlayer, selectedWorkerId } = gameState;
+    const { phase, currentPlayer } = gameState;
 
     switch (phase) {
       case 'SETUP': {

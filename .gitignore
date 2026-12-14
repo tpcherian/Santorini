@@ -7,3 +7,14 @@ frontend/dist/
 
 # Mac metadata
 .DS_Store
+
+# Local editor settings and private configuration
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+
+# Personal study material is separate from the game
+Exam Prep/
